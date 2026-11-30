@@ -1,0 +1,19 @@
+---
+const { node } = Astro.props;
+
+const ref = node?.asset?._ref;
+if (!ref) return null;
+
+const [, hash, dimensions, format] = ref.split("-");
+const url = `https://cdn.sanity.io/images/${import.meta.env.PUBLIC_SANITY_STUDIO_PROJECT_ID}/${import.meta.env.PUBLIC_SANITY_STUDIO_DATASET}/${hash}-${dimensions}.${format}`;
+const alt = node?.alt || "";
+---
+
+<div class="my-8">
+  <img
+    src={url}
+    alt={alt}
+    class="w-full h-auto rounded-lg shadow-sm"
+    loading="lazy"
+  />
+</div>
