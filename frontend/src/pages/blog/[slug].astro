@@ -26,15 +26,24 @@ if (!post) {
 const seoTitle = post.metadata?.title || post.title;
 const seoDescription = post.metadata?.description || "";
 
-// ---------- Cover image URL ----------
-const coverRef = post.metadata?.image?.asset?._ref;
-const coverImage = coverRef
-  ? `https://cdn.sanity.io/images/${import.meta.env.PUBLIC_SANITY_STUDIO_PROJECT_ID}/${import.meta.env.PUBLIC_SANITY_STUDIO_DATASET}/${coverRef.split("-").slice(1).join("-")}`
-  : undefined;
+// ---------- Image URL helper ----------
+const projectId = import.meta.env.PUBLIC_SANITY_STUDIO_PROJECT_ID;
+const dataset = import.meta.env.PUBLIC_SANITY_STUDIO_DATASET;
+const refToUrl = (ref?: string) => {
+  if (!ref) return undefined;
+  const [, id, dims, ext] = ref.split("-");
+  return `https://cdn.sanity.io/images/${projectId}/${dataset}/${id}-${dims}.${ext}`;
+};
+
+// ---------- Cover image (metadata) ----------
+const coverImage = refToUrl(post.metadata?.image?.asset?._ref);
 const coverAlt = post.metadata?.image?.alt || post.title || "";
 
-// og:image ke liye same URL
-const ogImage = coverImage;
+// ---------- og:image = content ki pehli image, nahi to metadata image ----------
+const firstImg = post.content?.find(
+  (b: any) => b._type === "image" && b.asset?._ref
+);
+const ogImage = refToUrl(firstImg?.asset?._ref) ?? coverImage;
 
 // ---------- PortableText components ----------
 const components = {
@@ -85,7 +94,6 @@ if (currentTextBlock.length > 0) {
         {formatDate(post.publishDate || post._createdAt)}
       </p>
 
-      {/* ---------- COVER IMAGE (yahi missing thi) ---------- */}
       {coverImage && (
         <img
           src={coverImage}
@@ -134,7 +142,7 @@ if (currentTextBlock.length > 0) {
           }
         })}
       </div>
-<ShareButtons title={post.title ?? ""} url={Astro.url.href} />
+      <ShareButtons title={post.title ?? ""} url={Astro.url.href} />
     </div>
   </section>
 </Layout>
