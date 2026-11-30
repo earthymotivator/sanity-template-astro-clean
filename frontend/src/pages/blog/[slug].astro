@@ -2,6 +2,7 @@
 import { PortableText } from "astro-portabletext";
 import Layout from "../../layouts/Layout.astro";
 import SanityImage from "../../components/SanityImage.astro";
+import ShareButtons from "../../components/ShareButtons.astro";
 import { formatDate } from "../../utils";
 import { getPost } from "../../utils/sanity";
 import { sanityClient } from "sanity:client";
@@ -133,6 +134,7 @@ if (currentTextBlock.length > 0) {
           }
         })}
       </div>
+<ShareButtons title={post.title ?? ""} url={Astro.url.href} />
     </div>
   </section>
 </Layout>
