@@ -19,6 +19,9 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
+  // Apna live domain yahan daalo (trailing slash ke bina)
+  site: "https://top10analysis.com",
+
   // Set to 'static' for purely static generation
   output: "static",
   image: { service: sanityImageService() },
