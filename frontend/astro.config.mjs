@@ -19,25 +19,26 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
-  // Apna live domain yahan daalo (trailing slash ke bina)
   site: "https://top10analysis.com",
-
-  // Set to 'static' for purely static generation
   output: "static",
   image: { service: sanityImageService() },
+
+  
+  build: {
+    inlineStylesheets: "always",
+  },
+
   integrations: [
     sanity({
       projectId,
       dataset,
-      // studioBasePath: "/admin",
-      // Set useCdn to false if you're building statically.
       useCdn: false,
-      apiVersion: "2026-03-26", // Set to date of setup to use the latest API version
+      apiVersion: "2026-03-26",
       stega: {
         studioUrl,
       },
     }),
-    react(), // Required for Sanity Studio
+    react(),
   ],
   vite: {
     optimizeDeps: {
@@ -50,7 +51,6 @@ export default defineConfig({
         "lodash/sortedIndex.js",
       ],
     },
-
     plugins: [tailwindcss()],
   },
 });
