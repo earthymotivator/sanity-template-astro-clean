@@ -8,7 +8,12 @@ interface Props {
   image?: string;
 }
 
-const { title, description, image } = Astro.props;
+const {
+  title,
+  description = "Deep-dive analysis, breaking insights, and top 10 rankings across AI, Crypto, Cybersecurity, and Tech.",
+  image,
+} = Astro.props;
+
 const canonicalURL = Astro.url;
 const absImage = image ? new URL(image, Astro.site ?? Astro.url).href : undefined;
 
@@ -26,44 +31,39 @@ const visualEditingEnabled =
     <link rel="canonical" href={canonicalURL} />
 
     <!-- Primary meta -->
-    {description && <meta name="description" content={description} />}
+    <meta name="description" content={description} />
 
     <!-- Open Graph -->
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="top10analysis" />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
-    {description && <meta property="og:description" content={description} />}
+    <meta property="og:description" content={description} />
     {absImage && <meta property="og:image" content={absImage} />}
 
     <!-- Twitter -->
     <meta name="twitter:card" content={absImage ? "summary_large_image" : "summary"} />
     <meta name="twitter:title" content={title} />
-    {description && <meta name="twitter:description" content={description} />}
+    <meta name="twitter:description" content={description} />
     {absImage && <meta name="twitter:image" content={absImage} />}
 
-    <!-- Google fonts -->
+    <!-- Non-blocking Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap"
+      />
+    </noscript>
 
     <title>{title}</title>
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-YFF2LBMKYX"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-YFF2LBMKYX');
-    </script>
-
-    <script async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8865591726993311"
-      crossorigin="anonymous"
-      is:inline>
-    </script>
   </head>
 
   <body class="bg-[#f4f7f6] text-[#0f172a] font-sans antialiased min-h-screen relative flex flex-col">
@@ -107,18 +107,18 @@ const visualEditingEnabled =
       <slot />
     </main>
 
-    <!-- COMPRESSED FOOTER -->
+    <!-- COMPRESSED FOOTER (Heading order fix: h4 -> p) -->
     <footer class="bg-gradient-to-b from-[#0f172a] to-[#115e59] text-white pt-8 pb-6 px-6 mt-8 rounded-t-[2rem]">
       <div class="max-w-3xl mx-auto">
 
         <div class="grid grid-cols-2 md:grid-cols-3 gap-6 mb-8">
           <div class="col-span-2 md:col-span-1">
-            <h4 class="text-white font-extrabold text-xl tracking-tighter mb-2 lowercase">top10analysis</h4>
+            <p class="text-white font-extrabold text-xl tracking-tighter mb-2 lowercase">top10analysis</p>
             <p class="text-white/60 text-xs leading-relaxed max-w-[250px]">Where AI, Crypto, and Code converge.</p>
           </div>
 
           <div>
-            <h4 class="text-white/50 font-semibold mb-3 text-xs uppercase tracking-wider">Company</h4>
+            <p class="text-white/50 font-semibold mb-3 text-xs uppercase tracking-wider">Company</p>
             <ul class="space-y-2 text-white/90 text-sm font-medium">
               <li><a href="/about-us" class="hover:text-white transition-colors">About Us</a></li>
               <li><a href="/contact-us" class="hover:text-white transition-colors">Contact</a></li>
@@ -126,7 +126,7 @@ const visualEditingEnabled =
           </div>
 
           <div>
-            <h4 class="text-white/50 font-semibold mb-3 text-xs uppercase tracking-wider">Legal</h4>
+            <p class="text-white/50 font-semibold mb-3 text-xs uppercase tracking-wider">Legal</p>
             <ul class="space-y-2 text-white/90 text-sm font-medium">
               <li><a href="/privacy-policy" class="hover:text-white transition-colors">Privacy Policy</a></li>
               <li><a href="/disclaimer" class="hover:text-white transition-colors">Disclaimer</a></li>
@@ -160,6 +160,43 @@ const visualEditingEnabled =
           }
         });
       }
+    </script>
+
+    <!-- DEFERRED GTM & ADSENSE (LCP पूरा होने के बाद लोड होगा) -->
+    <script is:inline>
+      (function () {
+        var loaded = false;
+        function loadThirdParty() {
+          if (loaded) return;
+          loaded = true;
+          ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+            window.removeEventListener(ev, loadThirdParty);
+          });
+
+          // Google Analytics (GTM)
+          var gtm = document.createElement('script');
+          gtm.src = 'https://www.googletagmanager.com/gtag/js?id=G-YFF2LBMKYX';
+          gtm.async = true;
+          document.head.appendChild(gtm);
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', 'G-YFF2LBMKYX');
+
+          // Google AdSense
+          var ads = document.createElement('script');
+          ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8865591726993311';
+          ads.async = true;
+          ads.crossOrigin = 'anonymous';
+          document.head.appendChild(ads);
+        }
+
+        ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+          window.addEventListener(ev, loadThirdParty, { once: true, passive: true });
+        });
+        setTimeout(loadThirdParty, 3500);
+      })();
     </script>
 
   </body>
